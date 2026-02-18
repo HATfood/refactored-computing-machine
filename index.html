@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>داشبورد ماتریس ابزار × BAV × SKU × سناریو | بلوط</title>
+
+  <!-- Vazir Font (fallbacks included). If offline, it will fall back gracefully. -->
+<style>
+     @font-face{
+       font-family:"Vazir";
+       font-style:normal;
+       font-weight:400;
+       src:url("https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@v30.1.0/dist/Vazir.woff2") format("woff2");
+       font-display:swap;
+     }
+     @font-face{
+       font-family:"Vazir";
+       font-style:normal;
+       font-weight:700;
+       src:url("https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@v30.1.0/dist/Vazir-Bold.woff2") format("woff2");
+       font-display:swap;
+     }
+
+     :root{
+       /* --- پالت رنگ روز (Light Mode) --- */
+       --bg: #f3f6f9;           /* پس زمینه اصلی روشن */
+       --card: #ffffff;         /* رنگ کارت ها سفید */
+       --card2: #f1f5f9;        /* رنگ دوم کارت */
+       --muted: #64748b;        /* رنگ متون فرعی خاکستری */
+       --text: #0f172a;         /* رنگ متن اصلی تیره */
+       --line: #e2e8f0;         /* خطوط جداکننده روشن */
+       --good: #10b981;         /* سبز کمی تیره تر برای کنتراست */
+       --warn: #f59e0b;         /* زرد */
+       --bad: #ef4444;          /* قرمز */
+       --accent: #3b82f6;       /* آبی اصلی */
+       --chip: #e0f2fe;         /* پس زمینه چیپ ها */
+       --shadow: 0 4px 12px rgba(148, 163, 184, 0.35); /* سایه نرم تر */
+       --r:18px;
+     }
+     *{box-sizing:border-box}
+     body{
+       margin:0;
+       font-family: Vazir, Vazirmatn, system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+       /* گرادینت ملایم برای حالت روز */
+       background: radial-gradient(1200px 700px at 70% -10%, rgba(59,130,246,0.08), transparent 60%),
+                   radial-gradient(900px 600px at 10% 0%, rgba(20,184,166,0.06), transparent 60%),
+                   var(--bg);
+       color:var(--text);
+     }
+     a{color:inherit}
+     .wrap{max-width:1200px;margin:0 auto;padding:22px 16px 64px}
+     header{
+       display:flex; gap:14px; align-items:flex-start; justify-content:space-between;
+       margin-bottom:18px;
+     }
+     .title h1{margin:0;font-size:20px;line-height:1.7; color:#1e293b}
+     .title p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.9}
+     .badge{
+       display:inline-flex; align-items:center; gap:8px;
+       padding:10px 12px; border:1px solid var(--line);
+       border-radius:999px; background:#fff; /* سفید */
+       box-shadow: var(--shadow);
+       font-size:12px; color:var(--muted);
+       white-space:nowrap;
+     }
+     .grid{
+       display:grid;
+       grid-template-columns: 1.25fr .75fr;
+       gap:14px;
+     }
+     @media (max-width: 980px){
+       .grid{grid-template-columns:1fr}
+       header{flex-direction:column}
+       .badge{align-self:flex-start}
+     }
+     .card{
+       background: var(--card); /* حذف گرادینت تیره */
+       border:1px solid var(--line);
+       border-radius: var(--r);
+       box-shadow: var(--shadow);
+       overflow:hidden;
+     }
+     .card .hd{
+       padding:14px 14px 10px;
+       border-bottom:1px solid var(--line);
+       display:flex; gap:10px; align-items:center; justify-content:space-between;
+       background: #f8fafc; /* هدر کارت کمی تیره تر از سفید */
+     }
+     .card .hd h2{
+       margin:0; font-size:14px; letter-spacing:.2px; color: #334155;
+     }
+     .card .hd .sub{
+       color:var(--muted); font-size:12px;
+     }
+     .card .bd{padding:14px}
+     .controls{
+       display:grid;
+       grid-template-columns: 1fr 1fr 1fr 1fr;
+       gap:10px;
+     }
+     @media (max-width: 980px){
+       .controls{grid-template-columns:1fr 1fr}
+     }
+     .ctrl{
+       display:flex; flex-direction:column; gap:6px;
+       padding:10px; border:1px solid var(--line);
+       border-radius: 14px; background: #fff; /* سفید */
+     }
+     .ctrl label{font-size:12px;color:var(--muted)}
+     select, input{
+       border:1px solid var(--line);
+       background: #f1f5f9; /* زمینه اینپوت خاکستری روشن */
+       color:var(--text);
+       padding:10px 10px;
+       border-radius:12px;
+       outline:none;
+       font-family:inherit;
+       font-size:13px;
+     }
+     select:focus, input:focus{
+         border-color: var(--accent); 
+         background:#fff;
+         box-shadow:0 0 0 3px rgba(59,130,246,.15)
+     }
+     .row{
+       display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+       margin-top:10px;
+     }
+     .chip{
+       background: var(--chip);
+       border:1px solid #bae6fd;
+       padding:8px 10px;
+       border-radius:999px;
+       font-size:12px;
+       color: #0369a1; /* متن آبی تیره */
+       display:inline-flex; gap:8px; align-items:center;
+     }
+     .chip b{color:#0c4a6e; font-weight:700}
+     .kpi{
+       display:grid;
+       grid-template-columns: repeat(3, 1fr);
+       gap:10px;
+       margin-top:10px;
+     }
+     @media (max-width: 980px){
+       .kpi{grid-template-columns:1fr}
+     }
+     .kpi .box{
+       padding:12px;
+       border:1px solid var(--line);
+       border-radius:14px;
+       background: #fff;
+     }
+     .kpi .box .t{font-size:12px;color:var(--muted); margin-bottom:6px}
+     .kpi .box .v{font-size:16px; font-weight:700; color:#0f172a}
+     .kpi .box .hint{margin-top:6px;font-size:12px;color:var(--muted); line-height:1.8}
+     table{width:100%; border-collapse:separate; border-spacing:0; overflow:hidden}
+     th, td{
+       border-bottom:1px solid var(--line);
+       padding:10px 10px;
+       font-size:12px;
+       text-align:right;
+       vertical-align:top;
+     }
+     th{
+       position:sticky; top:0;
+       background: #e2e8f0; /* هدر جدول خاکستری */
+       z-index:1;
+       font-weight:700;
+       color:#334155; /* متن هدر تیره */
+     }
+     .tbl{
+       border:1px solid var(--line);
+       border-radius: 14px;
+       overflow:auto;
+       max-height:420px;
+       background: #fff;
+     }
+     .pill{
+       display:inline-flex;
+       padding:5px 9px;
+       border-radius:999px;
+       border:1px solid var(--line);
+       background: #f8fafc;
+       color: var(--muted);
+       font-size:11px;
+       gap:6px; align-items:center;
+       margin:2px 4px 0 0;
+       white-space:nowrap;
+     }
+     .dot{
+       width:8px;height:8px;border-radius:50%;
+       background: var(--muted);
+       display:inline-block;
+     }
+     .dot.good{background: var(--good)}
+     .dot.warn{background: var(--warn)}
+     .dot.bad{background: var(--bad)}
+     .legend{
+       display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+       margin-top:10px;
+       color:var(--muted);
+       font-size:12px;
+     }
+     .legend .item{display:flex; align-items:center; gap:6px}
+     .muted{color:var(--muted)}
+     .btns{display:flex; gap:10px; flex-wrap:wrap}
+     button{
+       border:1px solid var(--line);
+       background: #fff;
+       color:var(--text);
+       padding:10px 12px;
+       border-radius: 12px;
+       cursor:pointer;
+       font-family:inherit;
+       font-size:12px;
+       box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+     }
+     button:hover{border-color: var(--accent); background:#eff6ff}
+     .note{
+       margin-top:10px;
+       color:var(--muted);
+       font-size:12px;
+       line-height:1.9;
+     }
+     .footer{
+       margin-top:14px;
+       padding:12px 14px;
+       border-top:1px solid var(--line);
+       color:var(--muted);
+       font-size:12px;
+       line-height:1.9;
+       background: #f8fafc;
+     }
+   </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>داشبورد تعاملی «ماتریس ابزار × BAV × SKU × سناریو» — برند بلوط</h1>
+        <p>
+          این داشبورد بر پایه منطق BAV، سناریوهای محیطی، نقش SKUها، تخصیص بودجه و کتابخانه فعالیت‌ها طراحی شده است.
+          خروجی برای تصمیم‌گیری Adaptive و انتخاب ترکیب فعالیت‌ها در کانال‌ها.
+        </p>
+      </div>
+      <div class="badge">فونت: <b style="color:var(--text)">Vazir</b> · یک فایل · بدون کتابخانه خارجی</div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: main dashboard -->
+      <div class="card">
+        <div class="hd">
+          <div>
+            <h2>کنترل‌ها</h2>
+            <div class="sub">فیلتر کن تا ماتریس‌ها و جداول بر اساس سناریو/محصول/BAV آپدیت شوند.</div>
+          </div>
+          <div class="btns">
+            <button id="btnReset">ریست</button>
+            <button id="btnExport">خروجی JSON (کپی)</button>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="controls">
+            <div class="ctrl">
+              <label>سناریو</label>
+              <select id="scenarioSelect"></select>
+            </div>
+            <div class="ctrl">
+              <label>SKU / دسته محصول</label>
+              <select id="skuSelect"></select>
+            </div>
+            <div class="ctrl">
+              <label>BAV Layer</label>
+              <select id="bavSelect"></select>
+            </div>
+            <div class="ctrl">
+              <label>جستجو در ابزار/فعالیت</label>
+              <input id="q" type="text" placeholder="مثلاً: Sampling یا PR یا POSM ..." />
+            </div>
+          </div>
+
+          <div class="row" id="summaryChips"></div>
+
+          <div class="kpi">
+            <div class="box">
+              <div class="t">سهم بودجه سالانه SKU از کل بودجه</div>
+              <div class="v" id="kSkuBase">—</div>
+              <div class="hint">بر اساس جدول تخصیص بودجه SKU (پایه).</div>
+            </div>
+            <div class="box">
+              <div class="t">سهم بودجه SKU در سناریوی انتخاب‌شده</div>
+              <div class="v" id="kSkuScenario">—</div>
+              <div class="hint">بر اساس ماتریس تخصیص سناریومحور.</div>
+            </div>
+            <div class="box">
+              <div class="t">تمرکز BAV و نقش SKU</div>
+              <div class="v" id="kRole">—</div>
+              <div class="hint">نقش استراتژیک + لایه‌های غالب BAV برای این SKU.</div>
+            </div>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <div class="card" style="background:transparent;border:none;box-shadow:none">
+            <div class="hd" style="border:1px solid var(--line);border-radius:14px;background:rgba(15,22,33,.55)">
+              <div>
+                <h2>ماتریس «ابزار/فعالیت × BAV × SKU» (فیلترپذیر)</h2>
+                <div class="sub">هر ردیف یک ابزار/فعالیت است. ستون‌ها نشان می‌دهند به کدام BAV و کدام SKUها مرتبط است.</div>
+              </div>
+            </div>
+            <div class="bd" style="padding:10px 0 0">
+              <div class="tbl">
+                <table id="matrixTable">
+                  <thead>
+                    <tr>
+                      <th style="min-width:210px">ابزار/فعالیت</th>
+                      <th style="min-width:150px">دسته ابزار</th>
+                      <th style="min-width:260px">BAV Impact</th>
+                      <th style="min-width:260px">SKU Fit</th>
+                      <th style="min-width:240px">یادداشت اجرایی</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <div class="legend">
+                <div class="item"><span class="dot good"></span> اثر/تناسب بالا</div>
+                <div class="item"><span class="dot warn"></span> اثر/تناسب متوسط</div>
+                <div class="item"><span class="dot bad"></span> اثر/تناسب محدود</div>
+                <div class="item muted">*در فاز بعد می‌توان Must/Should/Could را هم به هر ابزار افزود.</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="height:14px"></div>
+
+          <div class="card" style="background:transparent;border:none;box-shadow:none">
+            <div class="hd" style="border:1px solid var(--line);border-radius:14px;background:rgba(15,22,33,.55)">
+              <div>
+                <h2>ماتریس «سناریو × SKU × بودجه»</h2>
+                <div class="sub">برای تصمیم‌گیری سناریومحور (Adaptive Allocation).</div>
+              </div>
+            </div>
+            <div class="bd" style="padding:10px 0 0">
+              <div class="tbl" style="max-height:340px">
+                <table id="budgetTable">
+                  <thead>
+                    <tr>
+                      <th style="min-width:170px">SKU</th>
+                      <th style="min-width:110px">بودجه پایه</th>
+                      <th style="min-width:110px">رکود</th>
+                      <th style="min-width:110px">تنش/جنگ</th>
+                      <th style="min-width:110px">توافق محدود</th>
+                      <th style="min-width:110px">گشایش</th>
+                      <th style="min-width:260px">نقش + BAV Focus</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="note">
+                قاعده کلی: رکود → تمرکز بر حجم/فروش · تنش → بقا/نقدینگی و حذف تجربه‌محور · گشایش → سرمایه‌گذاری روی تجربه/تمایز و Margin.
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="footer">
+          اصول کنترل: «هیچ فعالیتی بدون KPI اجرا نمی‌شود»، «افزایش بودجه فقط بعد از اثبات عملکرد»، «VIP برای برند است، نه تخفیف»، «Online برای داده است، نه شو تبلیغاتی».
+        </div>
+      </div>
+
+      <!-- RIGHT: quick reference -->
+      <div class="card">
+        <div class="hd">
+          <div>
+            <h2>راهنمای سریع</h2>
+            <div class="sub">ساختار داده‌ها و نحوه خواندن ماتریس</div>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="chip"><b>BAV</b> = Differentiation / Relevance / Esteem / Knowledge</div>
+          <div class="chip"><b>SKU Role</b> = Brand Builder / Penetration / Portfolio / Scale / Innovation</div>
+          <div class="chip"><b>Scenario</b> = رکود / تنش / توافق محدود / گشایش</div>
+
+          <div style="height:12px"></div>
+
+          <div class="muted" style="font-size:12px;line-height:1.9">
+            <b style="color:var(--text)">تعریف ابزارها</b><br/>
+            ابزارها در این نسخه در ۹ خانواده آمده‌اند: POSM & Visibility، Shelf & Space، Sampling & Promoter، Event & Engagement،
+            Incentive & Sales Enablement، Promotion & Bundling، CRM & Performance، PR & Media، Guerrilla & Creative، Education & Internal Enablement.
+          </div>
+
+          <div style="height:12px"></div>
+
+          <div class="muted" style="font-size:12px;line-height:1.9">
+            <b style="color:var(--text)">قابلیت‌های تعاملی</b><br/>
+            • فیلتر سناریو/محصول/BAV<br/>
+            • جستجو در ابزارها<br/>
+            • جدول بودجه سناریومحور<br/>
+            • خروجی JSON برای انتقال به Sheets/Looker
+          </div>
+
+          <div style="height:12px"></div>
+
+          <div class="muted" style="font-size:12px;line-height:1.9">
+            <b style="color:var(--text)">پیشنهاد فاز بعدی</b><br/>
+            اضافه کردن Must/Should/Could برای هر ابزار به تفکیک کانال (VIP/A/B/Online) و اتصال به KPIها.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+/**
+ * =========================
+ * DATA MODEL (from your files)
+ * =========================
+ * Scenarios: 4
+ * SKUs: 5
+ * BAV: 4
+ * Budget Base (annual): Tea Premium 28, Tea Foreign 24, Coffee 20, Tea Iranian 18, Powder Drinks 10
+ * Scenario-Based Allocation (per slide/table):
+ *  - Premium Tea: Stagnation 30, Tension 26, Limited 30, Opening 32
+ *  - Foreign Tea: 27, 20, 22, 27
+ *  - Coffee: 25, 15, 17, 25
+ *  - Iranian Tea: 12, 30, 24, 24
+ *  - Powder Drinks: 4, 9, 7, 4
+ *
+ * SKU Roles & BAV focus:
+ *  - Premium Tea: Brand Builder | Differentiation + Esteem
+ *  - Iranian Tea: Penetration Driver | Relevance + Awareness(≈Knowledge/Awareness)
+ *  - Foreign Tea: Portfolio Enhancer | Relevance + Awareness(≈Esteem via portfolio)
+ *  - Coffee: Scale Engine | Relevance + Knowledge
+ *  - Powder (Golden Milk/Karak): Innovation Signal | Differentiation + Knowledge
+ */
+
+const BAV = [
+  { id:"diff", name:"Differentiation (تمایز)" },
+  { id:"rel",  name:"Relevance (نفوذ/ارتباط)" },
+  { id:"est",  name:"Esteem (اعتبار/اعتماد)" },
+  { id:"kno",  name:"Knowledge (شناخت/یادآوری)" },
+];
+
+const SCENARIOS = [
+  { id:"stagnation", name:"تداوم رکود" },
+  { id:"tension", name:"تشدید تنش / جنگ" },
+  { id:"limited", name:"توافق محدود" },
+  { id:"opening", name:"گشایش گسترده" },
+];
+
+const SKUS = [
+  {
+    id:"premium_tea",
+    name:"چای اعلا",
+    role:"Brand Builder Core",
+    bavFocus:["diff","est"],
+    baseBudget:28,
+    scenarioBudget:{ stagnation:30, tension:26, limited:30, opening:32 },
+  },
+  {
+    id:"foreign_tea",
+    name:"چای خارجی",
+    role:"Portfolio Enhancer",
+    bavFocus:["rel","est"], // docs mention Relevance+Awareness; we upgrade to Esteem via portfolio
+    baseBudget:24,
+    scenarioBudget:{ stagnation:27, tension:20, limited:22, opening:27 },
+  },
+  {
+    id:"coffee",
+    name:"قهوه‌ها",
+    role:"Scale Engine",
+    bavFocus:["rel","kno"],
+    baseBudget:20,
+    scenarioBudget:{ stagnation:25, tension:15, limited:17, opening:25 },
+  },
+  {
+    id:"iranian_tea",
+    name:"چای ایرانی",
+    role:"Penetration Driver",
+    bavFocus:["rel","kno"], // docs: relevance+awareness; we map awareness to knowledge
+    baseBudget:18,
+    scenarioBudget:{ stagnation:12, tension:30, limited:24, opening:24 },
+  },
+  {
+    id:"powder_drinks",
+    name:"نوشیدنی‌های پودری (گلدن میلک/کاراک)",
+    role:"Innovation Signal",
+    bavFocus:["diff","kno"],
+    baseBudget:10,
+    scenarioBudget:{ stagnation:4, tension:9, limited:7, opening:4 },
+  },
+];
+
+// Tool/Activity Library (normalized)
+const TOOLS = [
+  // POSM & Visibility
+  mkTool("posm_shelftalker","POSM: شلف‌تاکر / وابلر / دیوایدر صندوق","POSM & Visibility",
+    {diff:"med",rel:"high",est:"med",kno:"high"},
+    {premium_tea:"high",foreign_tea:"high",coffee:"high",iranian_tea:"high",powder_drinks:"med"},
+    "پایه‌ی Must در اکثر کانال‌ها؛ برای تثبیت دیده‌شدن و هدایت تصمیم خرید."),
+
+  mkTool("posm_lightbox","POSM: لایت‌باکس / فن هولوگرافیک","POSM & Visibility",
+    {diff:"high",rel:"med",est:"high",kno:"med"},
+    {premium_tea:"high",foreign_tea:"high",coffee:"med",iranian_tea:"low",powder_drinks:"med"},
+    "برای VIP و فروشگاه‌های منتخب؛ مناسب پریمیوم‌سازی و تصویرسازی."),
+
+  mkTool("packaging","Packaging / بسته‌بندی و اینسرت","Brand Communication",
+    {diff:"high",rel:"med",est:"high",kno:"med"},
+    {premium_tea:"high",foreign_tea:"high",coffee:"high",iranian_tea:"high",powder_drinks:"high"},
+    "اولین رسانه برند روی شلف؛ با نقش پررنگ در تمایز و اعتماد."),
+
+  // Shelf & Space
+  mkTool("shelf_space","اجاره فضا / سرلاین / پودیوم / Merchandising","Shelf & Space",
+    {diff:"med",rel:"high",est:"med",kno:"med"},
+    {premium_tea:"high",foreign_tea:"high",coffee:"high",iranian_tea:"high",powder_drinks:"med"},
+    "اهرم Trade برای گرفتن سهم شلف؛ در گشایش قابل توسعه، در تنش فقط حفظ جایگاه."),
+
+  // Sampling & Promoter
+  mkTool("sampling_dry","Sampling خشک (ساشه/تریال)","Sampling & Promoter",
+    {diff:"med",rel:"high",est:"med",kno:"high"},
+    {premium_tea:"high",foreign_tea:"high",coffee:"med",iranian_tea:"high",powder_drinks:"high"},
+    "مقیاس‌پذیر و اقتصادی؛ برای نفوذ و شناخت. در تنش محدود/صفر، در گشایش افزایش."),
+
+  mkTool("sampling_hot","Sampling گرم (ویژه قهوه) + پروموتر آموزش‌دیده","Sampling & Promoter",
+    {diff:"med",rel:"high",est:"high",kno:"high"},
+    {premium_tea:"med",foreign_tea:"med",coffee:"high",iranian_tea:"low",powder_drinks:"med"},
+    "اصلی‌ترین اهرم Trial برای قهوه؛ نیازمند اجرا و آموزش استاندارد."),
+
+  mkTool("promoter_training","آموزش پروموتر/ویزیتور + اسکریپت فروش","Education & Enablement",
+    {diff:"med",rel:"med",est:"high",kno:"high"},
+    {premium_tea:"high",foreign_tea:"high",coffee:"high",iranian_tea:"high",powder_drinks:"med"},
+    "کیفیت انتقال روایت، مستقیم روی Esteem اثر دارد؛ هزینه کم، اثر پایدار."),
+
+  // Event & Engagement
+  mkTool("event_popup","Pop-up عکاسی / تعامل تجربه‌محور","Event & Engagement",
+    {diff:"high",rel:"med",est:"high",kno:"med"},
+    {premium_tea:"high",foreign_tea:"high",coffee:"med",iranian_tea:"low",powder_drinks:"med"},
+    "عمدتاً VIP؛ در تنش حذف، در گشایش فعال."),
+
+  mkTool("contest_gamification","قرعه‌کشی / گیمیفیکیشن / QR Data Capture","Event & Engagement",
+    {diff:"med",rel:"high",est:"med",kno:"high"},
+    {premium_tea:"high",foreign_tea:"med",coffee:"high",iranian_tea:"high",powder_drinks:"high"},
+    "همزمان فروش+داده؛ اگر KPI ندهد حذف شود."),
+
+  // Incentive & Sales Enablement
+  mkTool("sales_incentive","Incentive فروشنده / پاداش سرپرستی","Incentive & Sales",
+    {diff:"low",rel:"high",est:"med",kno:"low"},
+    {premium_tea:"med",foreign_tea:"med",coffee:"high",iranian_tea:"high",powder_drinks:"med"},
+    "برای فشار فروش و خروج از رکود مؤثر؛ مراقبت از جنگ قیمتی."),
+
+  // Promotion & Bundling
+  mkTool("bundle_gift","Bundling / Gift خرید (غیرتخفیفی)","Promotion & Bundling",
+    {diff:"low",rel:"high",est:"med",kno:"med"},
+    {premium_tea:"med",foreign_tea:"med",coffee:"high",iranian_tea:"high",powder_drinks:"high"},
+    "افزایش Basket و Trial چند SKU. در رکود افزایش، در تنش تاکتیکی."),
+
+  mkTool("price_promo","Promotion قیمتی محدود (کنترل‌شده)","Promotion & Bundling",
+    {diff:"bad",rel:"high",est:"bad",kno:"low"},
+    {premium_tea:"low",foreign_tea:"med",coffee:"med",iranian_tea:"high",powder_drinks:"med"},
+    "برای VIP ممنوع/حداقلی؛ مناسب حجم‌سازی چای ایرانی در رکود."),
+
+  // CRM & Digital / Platforms
+  mkTool("digital_perf","Performance Ads / Sponsored Search / Category Boost","CRM & Performance",
+    {diff:"low",rel:"high",est:"low",kno:"med"},
+    {premium_tea:"med",foreign_tea:"med",coffee:"high",iranian_tea:"high",powder_drinks:"med"},
+    "تنها بخشی که مستقیم فروش می‌سازد؛ KPI محور (CAC/ROAS/Conversion)."),
+
+  mkTool("crm_push_sms","CRM: SMS / Push / Retargeting / پیشنهاد شخصی‌سازی","CRM & Performance",
+    {diff:"low",rel:"high",est:"med",kno:"high"},
+    {premium_tea:"med",foreign_tea:"med",coffee:"high",iranian_tea:"high",powder_drinks:"high"},
+    "Online برای داده است؛ حفظ و بازگشت مشتری در سناریو تنش حیاتی."),
+
+  mkTool("content_ugc","محتوای محصول / UGC / Review & Rating / ویدئوی معرفی","Brand Communication",
+    {diff:"med",rel:"med",est:"high",kno:"high"},
+    {premium_tea:"high",foreign_tea:"high",coffee:"high",iranian_tea:"med",powder_drinks:"med"},
+    "محتوا فقط وقتی ارزش دارد که به تصمیم خرید کمک کند."),
+
+  // PR & Media / Guerrilla
+  mkTool("pr_csr","PR غیرتبلیغاتی / CSR / رسانه‌های معتبر","PR & Media",
+    {diff:"med",rel:"low",est:"high",kno:"high"},
+    {premium_tea:"high",foreign_tea:"med",coffee:"low",iranian_tea:"low",powder_drinks:"med"},
+    "برای چای اعلا ستون اعتبارسازی است (Esteem+Knowledge)."),
+
+  mkTool("media_tvs_radio","تبلیغات TVS / رادیو (در صورت بودجه)","PR & Media",
+    {diff:"med",rel:"high",est:"med",kno:"high"},
+    {premium_tea:"med",foreign_tea:"med",coffee:"med",iranian_tea:"high",powder_drinks:"low"},
+    "در رکود/تنش معمولاً محدود؛ در گشایش قابل توسعه."),
+
+  mkTool("guerrilla","Guerrilla / ایده‌های خلاقانه شهری","Guerrilla & Creative",
+    {diff:"high",rel:"low",est:"med",kno:"high"},
+    {premium_tea:"high",foreign_tea:"high",coffee:"low",iranian_tea:"low",powder_drinks:"med"},
+    "کاملاً Could Have؛ در تنش حذف، در گشایش توسعه‌ای و وایرال‌ساز.")
+];
+
+// helper to build tool rows
+function mkTool(id, name, cat, bavImpact, skuFit, note){
+  return { id, name, cat, bavImpact, skuFit, note };
+}
+
+function levelToDot(level){
+  if(level==="high") return {cls:"good", label:"بالا"};
+  if(level==="med")  return {cls:"warn", label:"متوسط"};
+  if(level==="low")  return {cls:"bad",  label:"محدود"};
+  if(level==="bad")  return {cls:"bad",  label:"ریسکی"};
+  return {cls:"warn", label:"—"};
+}
+
+function bavName(id){ return (BAV.find(x=>x.id===id)||{}).name || id; }
+function skuById(id){ return SKUS.find(s=>s.id===id); }
+function scenarioById(id){ return SCENARIOS.find(s=>s.id===id); }
+
+const ui = {
+  scenario: document.getElementById("scenarioSelect"),
+  sku: document.getElementById("skuSelect"),
+  bav: document.getElementById("bavSelect"),
+  q: document.getElementById("q"),
+  summaryChips: document.getElementById("summaryChips"),
+  kSkuBase: document.getElementById("kSkuBase"),
+  kSkuScenario: document.getElementById("kSkuScenario"),
+  kRole: document.getElementById("kRole"),
+  matrixBody: document.querySelector("#matrixTable tbody"),
+  budgetBody: document.querySelector("#budgetTable tbody"),
+  btnReset: document.getElementById("btnReset"),
+  btnExport: document.getElementById("btnExport"),
+};
+
+function init(){
+  // scenario options
+  ui.scenario.innerHTML = `<option value="all">همه سناریوها</option>` +
+    SCENARIOS.map(s=>`<option value="${s.id}">${s.name}</option>`).join("");
+
+  // sku options
+  ui.sku.innerHTML = `<option value="all">همه SKUها</option>` +
+    SKUS.map(s=>`<option value="${s.id}">${s.name}</option>`).join("");
+
+  // bav options
+  ui.bav.innerHTML = `<option value="all">همه لایه‌های BAV</option>` +
+    BAV.map(b=>`<option value="${b.id}">${b.name}</option>`).join("");
+
+  // build budget table once
+  renderBudgetTable();
+
+  // bind
+  [ui.scenario, ui.sku, ui.bav].forEach(el => el.addEventListener("change", renderAll));
+  ui.q.addEventListener("input", renderAll);
+
+  ui.btnReset.addEventListener("click", () => {
+    ui.scenario.value = "all";
+    ui.sku.value = "all";
+    ui.bav.value = "all";
+    ui.q.value = "";
+    renderAll();
+  });
+
+  ui.btnExport.addEventListener("click", async () => {
+    const payload = getCurrentStatePayload();
+    const txt = JSON.stringify(payload, null, 2);
+    try{
+      await navigator.clipboard.writeText(txt);
+      alert("JSON کپی شد ✅");
+    }catch(e){
+      console.log(e);
+      prompt("کپی کن:", txt);
+    }
+  });
+
+  renderAll();
+}
+
+function getCurrentState(){
+  return {
+    scenario: ui.scenario.value,
+    sku: ui.sku.value,
+    bav: ui.bav.value,
+    q: (ui.q.value||"").trim().toLowerCase(),
+  };
+}
+
+function getCurrentStatePayload(){
+  const st = getCurrentState();
+  return {
+    filters: st,
+    skus: SKUS,
+    bav: BAV,
+    scenarios: SCENARIOS,
+    tools: TOOLS,
+    notes: {
+      mapping: "Awareness در مدل کاتلر/اسلایدها به Knowledge نزدیک شده است.",
+      principle: "KPI-gated, scenario-adaptive execution.",
+    }
+  };
+}
+
+function renderAll(){
+  renderSummary();
+  renderMatrix();
+}
+
+function renderSummary(){
+  const st = getCurrentState();
+
+  const sObj = st.scenario==="all" ? null : scenarioById(st.scenario);
+  const skuObj = st.sku==="all" ? null : skuById(st.sku);
+  const bavObj = st.bav==="all" ? null : BAV.find(b=>b.id===st.bav);
+
+  // chips
+  ui.summaryChips.innerHTML = "";
+  const chips = [];
+
+  chips.push({k:"سناریو", v: sObj ? sObj.name : "همه"});
+  chips.push({k:"SKU", v: skuObj ? skuObj.name : "همه"});
+  chips.push({k:"BAV", v: bavObj ? bavObj.name : "همه"});
+  chips.push({k:"جستجو", v: st.q ? `“${st.q}”` : "—"});
+
+  ui.summaryChips.innerHTML = chips.map(c => `
+    <span class="chip">${c.k}: <b>${c.v}</b></span>
+  `).join("");
+
+  // KPIs
+  if(!skuObj){
+    ui.kSkuBase.textContent = "—";
+    ui.kSkuScenario.textContent = "—";
+    ui.kRole.textContent = "—";
+    return;
+  }
+
+  ui.kSkuBase.textContent = `${skuObj.baseBudget}%`;
+  if(!sObj){
+    ui.kSkuScenario.textContent = "— (سناریو را انتخاب کن)";
+  }else{
+    ui.kSkuScenario.textContent = `${skuObj.scenarioBudget[sObj.id]}%`;
+  }
+
+  const focusNames = skuObj.bavFocus.map(bavName).join(" + ");
+  ui.kRole.textContent = `${skuObj.role} · ${focusNames}`;
+}
+
+function renderMatrix(){
+  const st = getCurrentState();
+  const skuFilter = st.sku;
+  const bavFilter = st.bav;
+
+  let rows = TOOLS.slice();
+
+  // Search
+  if(st.q){
+    rows = rows.filter(t =>
+      t.name.toLowerCase().includes(st.q) ||
+      t.cat.toLowerCase().includes(st.q) ||
+      (t.note||"").toLowerCase().includes(st.q)
+    );
+  }
+
+  // SKU filter
+  if(skuFilter!=="all"){
+    rows = rows.filter(t => (t.skuFit||{})[skuFilter]);
+  }
+
+  // BAV filter
+  if(bavFilter!=="all"){
+    rows = rows.filter(t => (t.bavImpact||{})[bavFilter]);
+  }
+
+  // Render
+  ui.matrixBody.innerHTML = rows.map(t => {
+    const bavPills = Object.entries(t.bavImpact).map(([k,v]) => {
+      const dot = levelToDot(v);
+      return `<span class="pill"><span class="dot ${dot.cls}"></span>${bavName(k)}: ${dot.label}</span>`;
+    }).join("");
+
+    const skuPills = Object.entries(t.skuFit).map(([k,v]) => {
+      const dot = levelToDot(v);
+      const skuName = skuById(k)?.name || k;
+      return `<span class="pill"><span class="dot ${dot.cls}"></span>${skuName}: ${dot.label}</span>`;
+    }).join("");
+
+    return `
+      <tr>
+        <td><b>${t.name}</b></td>
+        <td>${t.cat}</td>
+        <td>${bavPills}</td>
+        <td>${skuPills}</td>
+        <td class="muted">${t.note||""}</td>
+      </tr>
+    `;
+  }).join("");
+
+  if(rows.length===0){
+    ui.matrixBody.innerHTML = `
+      <tr><td colspan="5" class="muted">موردی مطابق فیلترها پیدا نشد.</td></tr>
+    `;
+  }
+}
+
+function renderBudgetTable(){
+  ui.budgetBody.innerHTML = SKUS.map(sku => {
+    const focus = sku.bavFocus.map(bavName).join(" + ");
+    return `
+      <tr>
+        <td><b>${sku.name}</b></td>
+        <td>${sku.baseBudget}%</td>
+        <td>${sku.scenarioBudget.stagnation}%</td>
+        <td>${sku.scenarioBudget.tension}%</td>
+        <td>${sku.scenarioBudget.limited}%</td>
+        <td>${sku.scenarioBudget.opening}%</td>
+        <td class="muted">${sku.role} · ${focus}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+init();
+</script>
+</body>
+</html>
